@@ -12,35 +12,45 @@ Members: Adhishree Lalit, Aliza Shad, Sara Tasnim Rahman
 | Code | [`pattern1/`](pattern1) | [`pattern2/`](pattern2) |
 | Method | Physics-based model fit | Patch denoising with a noise-model correction |
 
+The code modules in these directories match the modules in the two final submission archives.
+After making the final Git commit, provide its full, unshortened SHA to the organizers with the
+pattern-labeled SPARE IDs above. The commit must include both code and the exact input manifests.
+
 ![Pattern 2 result](docs/pattern2_result.png)
 
 ## Reproduce
 
-Requires Python 3.10 or newer. Tested for both patterns with Python 3.12 and NumPy 2.5. No GPU.
+Requires Python 3.10 or newer. Smoke-tested with Python 3.13.9 and NumPy 2.4.1. No GPU.
 
 1. Install: `pip install -r requirements.txt`
-2. Sign in to the [challenge portal](https://challenge.aiscia.com/microscopy-hackathon-2/), download the public frames and unzip them. The frames are not redistributed here.
-3. Pattern 2 (about 3 minutes):
+2. The exact selected public frame for each entry and its manifest are included under
+   `pattern1/inputs/` and `pattern2/inputs/`; reviewers do not need a portal login to reproduce
+   these runs. Only the two selected frames are included, not the full public collections.
+3. Pattern 2 (several minutes; hardware-dependent):
 
 ```
-python tools/make_inputs.py --download PATH_TO_PATTERN2_FRAMES --setting 1kv --slots 7 --out inputs_p2
-python pattern2/run.py --inputs inputs_p2/inputs.json --output prediction_p2.zip
+python pattern2/run.py --inputs pattern2/inputs/inputs.json --output pattern2/prediction.zip
 ```
 
-Expected defects `[x, y]`: (285, 7), (216, 55), (287, 155), (219, 202), as in [`expected/`](expected).
-SHA-256 of the input file `1kv/07.npy`: `ece42e6d19c64fd05252fed4a6638826258a737ad879ccde6a9d16fdeb05dafc`
+Expected output: [`expected/pattern2_submission.json`](expected/pattern2_submission.json), with defect
+points `[285, 7]`, `[216, 55]`, `[287, 155]`, and `[219, 202]`. SHA-256 of the included input
+`pattern2/inputs/frames/1kv/textured-public.npy` (same bytes as portal file `1kv/07.npy`):
+`ece42e6d19c64fd05252fed4a6638826258a737ad879ccde6a9d16fdeb05dafc`.
 
-4. Pattern 1 (a few seconds):
+4. Pattern 1 (about one second):
 
 ```
-python tools/make_inputs.py --download PATH_TO_PATTERN1_FRAMES --setting 500v --slots 1 --out inputs_p1
-python pattern1/run.py --inputs inputs_p1/inputs.json --output prediction_p1.zip
+python pattern1/run.py --inputs pattern1/inputs/inputs.json --output pattern1/prediction.zip
 ```
 
-Expected defect for Pattern 1: (44, 40).
-SHA-256 of the input file `500v/01.npy`: `67c62af77825b4c4dad32d3c8529b4f8635e1499c65ba905ed279704a9b9d09e`
+Expected output: [`expected/pattern1_submission.json`](expected/pattern1_submission.json), with one
+defect at `[44, 40]`. SHA-256 of the included input
+`pattern1/inputs/frames/500v/pattern-1.npy` (same bytes as portal file `500v/01.npy`):
+`67c62af77825b4c4dad32d3c8529b4f8635e1499c65ba905ed279704a9b9d09e`.
 
-Each output zip holds `images/<field>.npy` (the reconstruction) and `submission.json` (frame count and defect points).
+Each output ZIP holds `images/<field>.npy` (the `float32` reconstruction) and `submission.json`
+(frame count and detected defect points). The `tools/make_inputs.py` helper can also rebuild an
+input folder from a full portal download if desired.
 
 ## Method
 
